@@ -1,6 +1,6 @@
 """GET_DDL for one object or many in a single query."""
 
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 # GET_DDL's own object type names, which differ from SHOW and DESCRIBE:
 # DYNAMIC_TABLE has an underscore, materialized views are VIEW, and there is
@@ -39,7 +39,7 @@ class DdlTarget(NamedTuple):
     database: str
     schema: str
     name: str
-    arg_types: Optional[list[str]] = None
+    arg_types: list[str] | None = None
 
 
 def quote_ident(part: str) -> str:

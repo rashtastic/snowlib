@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from io import StringIO
-from typing import Any, Optional, Union
+from typing import Any
 
 import pandas as pd
 
@@ -15,7 +15,7 @@ from .result import QueryResult
 class Executor:
     """Execute SQL queries with various strategies"""
 
-    def __init__(self, context: Union[str, SnowflakeContext], **overrides: Any):
+    def __init__(self, context: str | SnowflakeContext, **overrides: Any):
         """Initialize with a context profile name or SnowflakeContext instance"""
         if isinstance(context, str):
             self.context = SnowflakeContext(profile=context, **overrides)
@@ -25,7 +25,7 @@ class Executor:
     def run(
         self,
         sql: str,
-        bindings: Optional[Sequence[Any]] = None,
+        bindings: Sequence[Any] | None = None,
         arrow: bool = True,
     ) -> QueryResult:
         """Execute SQL and return a QueryResult
@@ -39,9 +39,7 @@ class Executor:
             cursor.execute(sql, bindings)
         return QueryResult(_cursor=cursor, _use_arrow=arrow)
 
-    def run_async(
-        self, sql: str, bindings: Optional[Sequence[Any]] = None
-    ) -> AsyncQuery:
+    def run_async(self, sql: str, bindings: Sequence[Any] | None = None) -> AsyncQuery:
         """Execute SQL asynchronously and return an AsyncQuery
 
         Each execution uses a fresh cursor to ensure thread-safety.
@@ -66,7 +64,7 @@ class Executor:
         return results
 
     def run_with_result_scan(
-        self, sql: str, bindings: Optional[Sequence[Any]] = None
+        self, sql: str, bindings: Sequence[Any] | None = None
     ) -> QueryResult:
         """Execute SQL and fetch results via RESULT_SCAN"""
         result = self.run(sql, bindings=bindings)
@@ -77,8 +75,8 @@ class Executor:
 
 def execute_sql(
     sql: str,
-    context: Union[str, SnowflakeContext],
-    bindings: Optional[Sequence[Any]] = None,
+    context: str | SnowflakeContext,
+    bindings: Sequence[Any] | None = None,
     arrow: bool = True,
     **overrides: Any,
 ) -> QueryResult:
@@ -88,8 +86,8 @@ def execute_sql(
 
 def execute_sql_async(
     sql: str,
-    context: Union[str, SnowflakeContext],
-    bindings: Optional[Sequence[Any]] = None,
+    context: str | SnowflakeContext,
+    bindings: Sequence[Any] | None = None,
     **overrides: Any,
 ) -> AsyncQuery:
     """Execute SQL asynchronously and return an AsyncQuery"""
@@ -97,7 +95,7 @@ def execute_sql_async(
 
 
 def execute_block(
-    sql: str, context: Union[str, SnowflakeContext], **overrides: Any
+    sql: str, context: str | SnowflakeContext, **overrides: Any
 ) -> list[QueryResult]:
     """Execute a block of SQL statements and return a list of QueryResults"""
     return Executor(context, **overrides).run_block(sql)
@@ -105,8 +103,8 @@ def execute_block(
 
 def query(
     sql: str,
-    context: Union[str, SnowflakeContext],
-    bindings: Optional[Sequence[Any]] = None,
+    context: str | SnowflakeContext,
+    bindings: Sequence[Any] | None = None,
     arrow: bool = True,
     **overrides: Any,
 ) -> pd.DataFrame:

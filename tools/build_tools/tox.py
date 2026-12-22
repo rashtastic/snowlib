@@ -1,5 +1,7 @@
 """Tox testing utilities for build process."""
 
+import contextlib
+import os
 import re
 import shutil
 import subprocess
@@ -20,17 +22,24 @@ def clean_text_output(text: str) -> str:
 
 
 def rebuild_tox_environments(
-    project_dir: Path, rebuild: bool = False, envlist: list[str] | None = None
+    project_dir: Path,
+    rebuild: bool = False,
+    envlist: list[str] | None = None,
+    log_file: Path | None = None,
 ) -> tuple[str, str, int]:
     """Run tox tests across Python versions
+
+    Output is printed and, when log_file is given, written to it line by line
+    as tox runs, with stderr merged into stdout in the order tox wrote them.
 
     Args:
         project_dir: Root directory of the project
         rebuild: If True, delete .tox directory and use --recreate flag
         envlist: Optional list of tox environments (e.g., ['py314', 'py313'])
+        log_file: Optional path the cleaned output is written to as it arrives
 
     Returns:
-        Tuple of (clean_stdout, clean_stderr, returncode)
+        Tuple of (clean_output, "", returncode)
     """
     if rebuild:
         tox_dir = project_dir / ".tox"
@@ -47,16 +56,34 @@ def rebuild_tox_environments(
     if envlist:
         tox_cmd.extend(["-e", ",".join(envlist)])
 
-    result = subprocess.run(
-        tox_cmd,
-        cwd=project_dir,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
+    lines: list[str] = []
+    with contextlib.ExitStack() as stack:
+        log = (
+            stack.enter_context(open(log_file, "w", encoding="utf-8"))
+            if log_file
+            else None
+        )
+        proc = stack.enter_context(
+            subprocess.Popen(
+                tox_cmd,
+                cwd=project_dir,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                bufsize=1,
+                # Python buffers output to a pipe; unbuffered, each line arrives as written.
+                env={**os.environ, "PYTHONUNBUFFERED": "1"},
+            )
+        )
+        assert proc.stdout is not None
+        for raw in proc.stdout:
+            line = clean_text_output(raw.rstrip("\r\n"))
+            lines.append(line)
+            print(line, flush=True)
+            if log:
+                log.write(line + "\n")
+                log.flush()
 
-    clean_stdout = clean_text_output(result.stdout)
-    clean_stderr = clean_text_output(result.stderr) if result.stderr else ""
-
-    return clean_stdout, clean_stderr, result.returncode
+    return "\n".join(lines), "", proc.returncode

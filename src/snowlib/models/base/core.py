@@ -15,7 +15,7 @@ class SnowflakeObject(ABC):
     SHOW_PLURAL: ClassVar[str]
     SHOW_NAME_COLUMN: ClassVar[str] = "name"
     # GET_DDL's name for this type, or None where GET_DDL has none (stages)
-    GET_DDL_TYPE: ClassVar[Optional[str]] = None
+    GET_DDL_TYPE: ClassVar[str | None] = None
 
     def __init__(self, context: SnowflakeContext):
         """Initialize with frozen connection context"""
@@ -70,7 +70,7 @@ class SnowflakeObject(ABC):
         return show.exists(self.__class__, self.name, container=self.container)
 
     @property
-    def metadata(self) -> Optional[dict[str, Any]]:
+    def metadata(self) -> dict[str, Any] | None:
         """Get object metadata from SHOW command or None if not found."""
         from .show import Show
 
@@ -137,8 +137,8 @@ class SnowflakeObject(ABC):
         cls,
         name: str,
         context: SnowflakeContext,
-        default_database: Optional[str] = None,
-        default_schema: Optional[str] = None,
+        default_database: str | None = None,
+        default_schema: str | None = None,
         **kwargs: Any,
     ) -> "SnowflakeObject":
         """Parse qualified name and resolve missing parts from context."""

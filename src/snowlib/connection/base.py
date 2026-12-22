@@ -2,7 +2,7 @@
 
 import os
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any
 
 import keyring
 from cryptography.hazmat.backends import default_backend
@@ -29,6 +29,11 @@ SNOWLIB_PROFILE_KEYS = frozenset(
 # the current behavior. Older connectors do not know the parameter.
 KEEP_ALIVE_DETECTION = "enable_server_session_keep_alive_auto_detection"
 
+# Connector 5 renamed the private key's passphrase and warns on the old name;
+# connector 4 knows only the old one. These are parameter names, not secrets.
+KEY_PASSWORD_BEFORE_5 = "private_key_file_pwd"  # nosec B105
+KEY_PASSWORD = "private_key_password"  # nosec B105
+
 
 def _connector_major_version() -> int:
     """Major version of the installed snowflake-connector-python"""
@@ -41,12 +46,12 @@ class BaseConnector:
     def __init__(
         self,
         profile: str,
-        config_path: Optional[Union[str, Path]] = None,
+        config_path: str | Path | None = None,
         **kwargs: Any,
     ) -> None:
         """Initialize the connector with a configuration profile and optional parameter overrides"""
-        self.password: Optional[str] = None
-        self.private_key: Optional[Any] = None
+        self.password: str | None = None
+        self.private_key: Any | None = None
 
         self._cfg: dict[str, Any] = load_profile(profile, path=config_path)
         self._cfg.update(kwargs)
@@ -56,8 +61,12 @@ class BaseConnector:
     def _connector_args(self) -> dict[str, Any]:
         """Profile parameters to pass to the connector, without snowlib's own keys"""
         args = {k: v for k, v in self._cfg.items() if k not in SNOWLIB_PROFILE_KEYS}
-        if KEEP_ALIVE_DETECTION not in args and _connector_major_version() >= 5:
-            args[KEEP_ALIVE_DETECTION] = True
+        if _connector_major_version() >= 5:
+            if KEEP_ALIVE_DETECTION not in args:
+                args[KEEP_ALIVE_DETECTION] = True
+            if KEY_PASSWORD_BEFORE_5 in args:
+                passphrase = args.pop(KEY_PASSWORD_BEFORE_5)
+                args.setdefault(KEY_PASSWORD, passphrase)
         return args
 
     def _process_auth(self) -> None:
@@ -90,7 +99,7 @@ class BaseConnector:
                 f"Failed to read or decrypt private key from {key_path}: {e}"
             ) from e
 
-    def _get_key_details(self) -> tuple[Path, Optional[SecretStr]]:
+    def _get_key_details(self) -> tuple[Path, SecretStr | None]:
         """Validate key path and retrieve the private key passphrase from environment variable or keyring"""
         private_key_file = self._cfg.get("private_key_file")
         if not private_key_file:
@@ -110,7 +119,7 @@ class BaseConnector:
             raise FileNotFoundError(f"Private key file not found: {key_path}")
 
         # Passphrase retrieval logic
-        passphrase: Optional[SecretStr] = None
+        passphrase: SecretStr | None = None
 
         passphrase_env_var = self._cfg.get("private_key_passphrase_env")
         if passphrase_env_var:

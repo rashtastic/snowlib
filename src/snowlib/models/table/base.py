@@ -1,7 +1,7 @@
 """Base class for table-like Snowflake objects"""
 
 import warnings
-from typing import TYPE_CHECKING, ClassVar, Optional
+from typing import TYPE_CHECKING, ClassVar
 
 import pandas as pd
 
@@ -51,7 +51,7 @@ class TableLike(SchemaChild, Container):
         return False
 
     def read(
-        self, columns: Optional[list[str]] = None, limit: Optional[int] = None
+        self, columns: list[str] | None = None, limit: int | None = None
     ) -> pd.DataFrame:
         """Read data from table-like object into DataFrame"""
         from snowlib.primitives import Executor

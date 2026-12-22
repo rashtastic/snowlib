@@ -1,6 +1,6 @@
 """Base class for objects that live inside a schema"""
 
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 from snowlib.context import SnowflakeContext
 
@@ -46,8 +46,8 @@ class SchemaChild(SnowflakeObject):
         cls,
         name: str,
         context: SnowflakeContext,
-        default_database: Optional[str] = None,
-        default_schema: Optional[str] = None,
+        default_database: str | None = None,
+        default_schema: str | None = None,
         **kwargs: Any,
     ) -> "SchemaChild":
         """Parse qualified name and resolve missing parts from context or defaults."""

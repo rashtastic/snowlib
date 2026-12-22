@@ -1,7 +1,6 @@
 """Fully Qualified Name class for Snowflake objects"""
 
 from dataclasses import dataclass
-from typing import Optional
 
 from snowlib.utils.identifiers import is_valid_identifier
 
@@ -37,22 +36,22 @@ class FQN:
         object.__setattr__(self, "parts", tuple(validated_parts))
 
     @property
-    def database(self) -> Optional[str]:
+    def database(self) -> str | None:
         """Database name (first part) if available"""
         return self.parts[0] if len(self.parts) >= 1 else None
 
     @property
-    def schema(self) -> Optional[str]:
+    def schema(self) -> str | None:
         """Schema name (second part) if available"""
         return self.parts[1] if len(self.parts) >= 2 else None
 
     @property
-    def table(self) -> Optional[str]:
+    def table(self) -> str | None:
         """Table name (third part) if available"""
         return self.parts[2] if len(self.parts) >= 3 else None
 
     @property
-    def column(self) -> Optional[str]:
+    def column(self) -> str | None:
         """Column name (fourth part) if available"""
         return self.parts[3] if len(self.parts) >= 4 else None
 

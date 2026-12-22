@@ -1,6 +1,6 @@
 """Snowflake connection management with profile support."""
 
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 import snowflake.connector
 from snowflake.connector import SnowflakeConnection
@@ -13,13 +13,13 @@ class SnowflakeConnector(BaseConnector):
     """Snowflake connection manager with TOML profile support and context manager protocol"""
 
     def __init__(
-        self, profile: str, config_path: Optional[str] = None, **kwargs: Any
+        self, profile: str, config_path: str | None = None, **kwargs: Any
     ) -> None:
         """Initialize the connector with a configuration profile and optional parameter overrides"""
         super().__init__(profile, config_path=config_path, **kwargs)
 
-        self._connection: Optional[SnowflakeConnection] = None
-        self._cursor: Optional[SnowflakeCursor] = None
+        self._connection: SnowflakeConnection | None = None
+        self._cursor: SnowflakeCursor | None = None
 
     def connect(self) -> tuple[SnowflakeConnection, SnowflakeCursor]:
         """Establish connection to Snowflake if not already connected and return connection and cursor"""
@@ -59,7 +59,7 @@ class SnowparkConnector(BaseConnector):
     """Snowpark session manager with TOML profile support"""
 
     def __init__(
-        self, profile: str, config_path: Optional[str] = None, **kwargs: Any
+        self, profile: str, config_path: str | None = None, **kwargs: Any
     ) -> None:
         """Initialize the Snowpark connector with a configuration profile and optional parameter overrides"""
         try:
@@ -72,7 +72,7 @@ class SnowparkConnector(BaseConnector):
 
         super().__init__(profile, config_path=config_path, **kwargs)
 
-        self._session: Optional[Any] = None
+        self._session: Any | None = None
         self._Session = Session
 
     def session(self) -> Any:

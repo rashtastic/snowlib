@@ -1,19 +1,7 @@
 """Pytest configuration and shared fixtures for integration tests."""
 
-import sys
+import tomllib
 from typing import Any
-
-# Use tomllib for Python 3.11+, fallback to tomli for older versions
-if sys.version_info >= (3, 11):
-    import tomllib
-else:
-    try:
-        import tomli as tomllib
-    except ImportError as err:
-        raise ImportError(
-            "Python < 3.11 requires 'tomli' package. "
-            + "Install it with: pip install tomli"
-        ) from err
 
 import pytest
 

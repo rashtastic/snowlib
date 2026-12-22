@@ -20,7 +20,7 @@ SHOW_ROW_LIMIT = 10_000
 # Kinds that take LIMIT <rows> FROM '<name>', mapped to the container type in
 # which their rows are ordered by name alone. Paging is only correct there: a
 # wider scope sorts by schema (or database) first, and FROM skips by name.
-PAGED_KINDS: dict[str, Optional[str]] = {
+PAGED_KINDS: dict[str, str | None] = {
     "DATABASES": None,
     "SCHEMAS": "DATABASE",
     "TABLES": "SCHEMA",
@@ -79,9 +79,9 @@ class Show:
         self,
         object_class: type["SnowflakeObject"],
         container: Optional["SnowflakeObject"] = None,
-        like: Optional[str] = None,
-        starts_with: Optional[str] = None,
-        limit: Optional[int] = None,
+        like: str | None = None,
+        starts_with: str | None = None,
+        limit: int | None = None,
     ) -> list[dict[str, Any]]:
         """Execute a SHOW command and return results as list of dicts.
 
@@ -103,7 +103,7 @@ class Show:
         self,
         kind: str,
         container: Optional["SnowflakeObject"] = None,
-        like: Optional[str] = None,
+        like: str | None = None,
         on_limit: str = "warn",
     ) -> pd.DataFrame:
         """SHOW any listed object kind, e.g. "user functions" or "tasks", as a DataFrame.
@@ -127,9 +127,9 @@ class Show:
         kind: str,
         name_col: str,
         container: Optional["SnowflakeObject"] = None,
-        like: Optional[str] = None,
-        starts_with: Optional[str] = None,
-        limit: Optional[int] = None,
+        like: str | None = None,
+        starts_with: str | None = None,
+        limit: int | None = None,
         on_limit: str = "warn",
     ) -> pd.DataFrame:
         """Run SHOW <kind>, paging, or warning or raising at the row maximum."""
@@ -141,7 +141,7 @@ class Show:
         if isinstance(starts_with, str):
             starts_with = starts_with.upper()
 
-        def page(rows: Optional[int], after: Optional[str]) -> pd.DataFrame:
+        def page(rows: int | None, after: str | None) -> pd.DataFrame:
             query = SafeQuery(f"SHOW {kind}")
             query.when(like, "LIKE %s", like)
             if container:
@@ -188,7 +188,7 @@ class Show:
         object_class: type["SnowflakeObject"],
         name: str,
         container: Optional["SnowflakeObject"] = None,
-    ) -> Optional[dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """Get metadata dict for an object with exact name match, or None if not found."""
 
         if not is_valid_identifier(name):

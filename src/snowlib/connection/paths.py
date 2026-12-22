@@ -1,14 +1,8 @@
 """Path resolution for snowlib configuration files."""
 
 import os
+from importlib.resources import files as importlib_files
 from pathlib import Path
-from typing import Optional, Union
-
-try:
-    from importlib.resources import files as importlib_files
-except ImportError:
-    # Python < 3.9 fallback
-    from importlib_resources import files as importlib_files  # type: ignore
 
 
 def _get_config_directory() -> Path:
@@ -65,7 +59,7 @@ def get_default_config_path() -> Path:
     return config_path
 
 
-def resolve_config_path(path: Optional[Union[str, Path]] = None) -> Path:
+def resolve_config_path(path: str | Path | None = None) -> Path:
     """Resolve the path to connections.toml file using explicit path or default config path"""
     if path is None:
         return get_default_config_path()

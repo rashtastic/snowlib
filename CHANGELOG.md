@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0
+
+### Changed
+
+- **Requires Python 3.11 or later.** Python 3.9 and 3.10 are end-of-life, and no connector release fixing the advisory below supports them. On those versions, stay on snowlib 0.5.1.
+
+### Security
+
+- snowlib requires `snowflake-connector-python` 4.8.1 or later and excludes 5.0 and 5.1, the releases affected by [GHSA-wfjf-896m-7r59](https://github.com/advisories/GHSA-wfjf-896m-7r59): SQL injection through `write_pandas` when identifier quoting is off, which `Table`'s writes use. With the `snowpark` extra that means 4.8.1 or a later 4.x.
+
+### Fixed
+
+- Keypair profiles with a passphrase no longer raise a `DeprecationWarning` on connector 5: snowlib passes the passphrase as `private_key_password` there, and as `private_key_file_pwd` on connector 4, which knows only that name.
+
 ## 0.5.1
 
 ### Added

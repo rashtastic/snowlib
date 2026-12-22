@@ -1,7 +1,7 @@
 """Snowflake connection context management"""
 
 import warnings
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from snowlib.connection import SnowflakeConnector
@@ -12,10 +12,10 @@ class SnowflakeContext:
 
     def __init__(
         self,
-        profile: Optional[str] = None,
-        connection: Optional[Any] = None,
-        cursor: Optional[Any] = None,
-        config_path: Optional[str] = None,
+        profile: str | None = None,
+        connection: Any | None = None,
+        cursor: Any | None = None,
+        config_path: str | None = None,
         **overrides: Any,
     ):
         """Initialize Snowflake context with profile or connection"""
@@ -33,7 +33,7 @@ class SnowflakeContext:
         self._cursor = cursor
         self._config_path = config_path
         self._overrides = overrides
-        self._connector: Optional[SnowflakeConnector] = None
+        self._connector: SnowflakeConnector | None = None
         self._owns_connector = False
 
     @property

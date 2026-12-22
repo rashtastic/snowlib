@@ -314,7 +314,8 @@ class TestSnowflakeContextProperties:
     """Tests for SnowflakeContext session properties."""
 
     @pytest.fixture(scope="class")
-    def ctx(self, test_profile):
+    @classmethod
+    def ctx(cls, test_profile):
         """Shared SnowflakeContext for all tests in class."""
         from snowlib.context import SnowflakeContext
 
