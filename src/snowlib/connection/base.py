@@ -29,6 +29,11 @@ SNOWLIB_PROFILE_KEYS = frozenset(
 # the current behavior. Older connectors do not know the parameter.
 KEEP_ALIVE_DETECTION = "enable_server_session_keep_alive_auto_detection"
 
+# Connector 5 renamed the private key's passphrase and warns on the old name;
+# connector 4 knows only the old one.
+KEY_PASSWORD_BEFORE_5 = "private_key_file_pwd"
+KEY_PASSWORD = "private_key_password"
+
 
 def _connector_major_version() -> int:
     """Major version of the installed snowflake-connector-python"""
@@ -56,8 +61,12 @@ class BaseConnector:
     def _connector_args(self) -> dict[str, Any]:
         """Profile parameters to pass to the connector, without snowlib's own keys"""
         args = {k: v for k, v in self._cfg.items() if k not in SNOWLIB_PROFILE_KEYS}
-        if KEEP_ALIVE_DETECTION not in args and _connector_major_version() >= 5:
-            args[KEEP_ALIVE_DETECTION] = True
+        if _connector_major_version() >= 5:
+            if KEEP_ALIVE_DETECTION not in args:
+                args[KEEP_ALIVE_DETECTION] = True
+            if KEY_PASSWORD_BEFORE_5 in args:
+                passphrase = args.pop(KEY_PASSWORD_BEFORE_5)
+                args.setdefault(KEY_PASSWORD, passphrase)
         return args
 
     def _process_auth(self) -> None:

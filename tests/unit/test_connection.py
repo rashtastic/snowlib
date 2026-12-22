@@ -293,6 +293,28 @@ private_key_passphrase_env = "PASSPHRASE_VAR"
         if expected:
             assert kwargs[self.KEEP_ALIVE] is True
 
+    @pytest.mark.parametrize(
+        ("major", "expected"),
+        [
+            (4, "private_key_file_pwd"),
+            (5, "private_key_password"),
+            (6, "private_key_password"),
+        ],
+    )
+    @patch("snowflake.connector.connect")
+    def test_key_passphrase_name_follows_connector(
+        self, mock_connect, major, expected, connector
+    ):
+        connector._cfg["private_key_file_pwd"] = "secret"
+        with patch(
+            "snowlib.connection.base._connector_major_version", return_value=major
+        ):
+            connector.connect()
+        kwargs = mock_connect.call_args.kwargs
+        assert kwargs[expected] == "secret"
+        other = {"private_key_file_pwd", "private_key_password"} - {expected}
+        assert not other & kwargs.keys()
+
     @patch("snowflake.connector.connect")
     def test_keep_alive_from_profile_is_kept(self, mock_connect, connector):
         connector._cfg[self.KEEP_ALIVE] = False
