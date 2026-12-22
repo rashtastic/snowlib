@@ -1,14 +1,9 @@
 """Path resolution for snowlib configuration files."""
 
 import os
+from importlib.resources import files as importlib_files
 from pathlib import Path
 from typing import Optional, Union
-
-try:
-    from importlib.resources import files as importlib_files
-except ImportError:
-    # Python < 3.9 fallback
-    from importlib_resources import files as importlib_files  # type: ignore
 
 
 def _get_config_directory() -> Path:

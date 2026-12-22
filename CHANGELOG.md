@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+### Changed
+
+- **Requires Python 3.11 or later.** Python 3.9 and 3.10 are end-of-life, and no connector release fixing the advisory below supports them. On those versions, stay on snowlib 0.5.1.
+
 ### Security
 
-- On Python 3.11 and later, snowlib requires `snowflake-connector-python` 4.8.1 or later and excludes 5.0 and 5.1, the releases affected by [GHSA-wfjf-896m-7r59](https://github.com/advisories/GHSA-wfjf-896m-7r59): SQL injection through `write_pandas` when identifier quoting is off, which `Table`'s writes use. With the `snowpark` extra that means 4.8.1 or a later 4.x. The fixed releases need Python 3.11, so on 3.9 and 3.10 the requirement is unchanged and the advisory still applies.
+- snowlib requires `snowflake-connector-python` 4.8.1 or later and excludes 5.0 and 5.1, the releases affected by [GHSA-wfjf-896m-7r59](https://github.com/advisories/GHSA-wfjf-896m-7r59): SQL injection through `write_pandas` when identifier quoting is off, which `Table`'s writes use. With the `snowpark` extra that means 4.8.1 or a later 4.x.
 
 ## 0.5.1
 

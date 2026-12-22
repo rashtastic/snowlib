@@ -1,20 +1,8 @@
 """Profile loading for Snowflake connections."""
 
-import sys
+import tomllib
 from pathlib import Path
 from typing import Any, Optional, Union
-
-# Use tomllib for Python 3.11+, fallback to tomli for older versions
-if sys.version_info >= (3, 11):
-    import tomllib
-else:
-    try:
-        import tomli as tomllib
-    except ImportError as err:
-        raise ImportError(
-            "Python < 3.11 requires 'tomli' package. "
-            + "Install it with: pip install tomli"
-        ) from err
 
 from .paths import resolve_config_path
 
