@@ -91,7 +91,8 @@ class TestTableIntegration:
     """Tests for the Table model against live Snowflake."""
 
     @pytest.fixture(scope="class")
-    def test_table(self, db, test_schema):
+    @classmethod
+    def test_table(cls, db, test_schema):
         table_name = f"TEST_TABLE_MODELS_{uuid.uuid4().hex[:8]}"
         table = db.schema(test_schema).table(table_name)
 
@@ -302,7 +303,8 @@ class TestColumnModel:
     """Tests for Column model."""
 
     @pytest.fixture(scope="class")
-    def test_table_with_columns(self, db, test_schema):
+    @classmethod
+    def test_table_with_columns(cls, db, test_schema):
         """Create a test table with known columns."""
         table_name = f"TEST_COLUMNS_{uuid.uuid4().hex[:8]}"
         table = db.schema(test_schema).table(table_name)

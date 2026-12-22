@@ -201,14 +201,16 @@ class TestSnowparkPandasAPI:
     """Test Snowpark pandas API (modin-based)."""
 
     @pytest.fixture(scope="class")
-    def check_modin_installed(self):  # pyright: ignore[reportUnusedFunction]
+    @classmethod
+    def check_modin_installed(cls):  # pyright: ignore[reportUnusedFunction]
         """Check if modin is installed (comes with snowpark[modin])."""
         pytest.importorskip("modin.pandas")
         pytest.importorskip("snowflake.snowpark.modin.plugin")
 
     @pytest.fixture(scope="class")
+    @classmethod
     def shared_pandas_session(
-        self,
+        cls,
         check_config_exists,
         check_snowpark_installed,
         check_modin_installed,
