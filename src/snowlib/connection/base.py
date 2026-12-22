@@ -30,9 +30,9 @@ SNOWLIB_PROFILE_KEYS = frozenset(
 KEEP_ALIVE_DETECTION = "enable_server_session_keep_alive_auto_detection"
 
 # Connector 5 renamed the private key's passphrase and warns on the old name;
-# connector 4 knows only the old one.
-KEY_PASSWORD_BEFORE_5 = "private_key_file_pwd"
-KEY_PASSWORD = "private_key_password"
+# connector 4 knows only the old one. These are parameter names, not secrets.
+KEY_PASSWORD_BEFORE_5 = "private_key_file_pwd"  # nosec B105
+KEY_PASSWORD = "private_key_password"  # nosec B105
 
 
 def _connector_major_version() -> int:
