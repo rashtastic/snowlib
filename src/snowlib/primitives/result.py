@@ -4,7 +4,7 @@ import logging
 import warnings
 from collections.abc import Generator
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
 
 import pandas as pd
 
@@ -60,11 +60,11 @@ class QueryResult:
         return self._cursor.query
 
     @property
-    def description(self) -> Optional[list[tuple]]:
+    def description(self) -> list[tuple] | None:
         """A description of the result columns"""
         return self._cursor.description
 
-    def fetch_one(self) -> Optional[tuple[Any, ...]]:
+    def fetch_one(self) -> tuple[Any, ...] | None:
         """Fetch the next row of a query result set"""
         return self._cursor.fetchone()
 

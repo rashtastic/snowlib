@@ -1,7 +1,7 @@
 """Context-bound session for snowlib operations"""
 
 from collections.abc import Sequence
-from typing import Any, Generic, Optional, Protocol, TypeVar
+from typing import Any, Generic, Protocol, TypeVar
 
 import pandas as pd
 
@@ -29,8 +29,8 @@ class HasFromName(Protocol):
         cls,
         name: str,
         context: SnowflakeContext,
-        default_database: Optional[str] = None,
-        default_schema: Optional[str] = None,
+        default_database: str | None = None,
+        default_schema: str | None = None,
         **kwargs: Any,
     ) -> Any: ...
 
@@ -52,8 +52,8 @@ class BoundModel(Generic[T]):
     def from_name(
         self,
         name: str,
-        default_database: Optional[str] = None,
-        default_schema: Optional[str] = None,
+        default_database: str | None = None,
+        default_schema: str | None = None,
         **kwargs: Any,
     ) -> T:
         """Call the model's from_name classmethod with bound context"""
@@ -74,9 +74,9 @@ class Session:
 
     def __init__(
         self,
-        profile: Optional[str] = None,
-        context: Optional[SnowflakeContext] = None,
-        config_path: Optional[str] = None,
+        profile: str | None = None,
+        context: SnowflakeContext | None = None,
+        config_path: str | None = None,
         **overrides: Any,
     ):
         """Initialize session with a profile name or existing context"""
@@ -102,19 +102,19 @@ class Session:
     # Primitives
 
     def execute_sql(
-        self, sql: str, bindings: Optional[Sequence[Any]] = None, arrow: bool = True
+        self, sql: str, bindings: Sequence[Any] | None = None, arrow: bool = True
     ) -> QueryResult:
         """Execute SQL and return a QueryResult"""
         return Executor(self._context).run(sql, bindings=bindings, arrow=arrow)
 
     def query(
-        self, sql: str, bindings: Optional[Sequence[Any]] = None, arrow: bool = True
+        self, sql: str, bindings: Sequence[Any] | None = None, arrow: bool = True
     ) -> pd.DataFrame:
         """Execute SQL and return results as a DataFrame"""
         return Executor(self._context).run(sql, bindings=bindings, arrow=arrow).to_df()
 
     def execute_sql_async(
-        self, sql: str, bindings: Optional[Sequence[Any]] = None
+        self, sql: str, bindings: Sequence[Any] | None = None
     ) -> AsyncQuery:
         """Execute SQL asynchronously and return an AsyncQuery"""
         return Executor(self._context).run_async(sql, bindings=bindings)
@@ -126,8 +126,8 @@ class Session:
     def show(
         self,
         kind: str,
-        in_: Optional[SnowflakeObject] = None,
-        like: Optional[str] = None,
+        in_: SnowflakeObject | None = None,
+        like: str | None = None,
         on_limit: str = "warn",
     ) -> pd.DataFrame:
         """SHOW <kind> [IN <object>] as a DataFrame: session.show("tasks", in_=schema)
@@ -198,9 +198,9 @@ class Session:
 
 
 def create_session(
-    profile: Optional[str] = None,
-    context: Optional[SnowflakeContext] = None,
-    config_path: Optional[str] = None,
+    profile: str | None = None,
+    context: SnowflakeContext | None = None,
+    config_path: str | None = None,
     **overrides: Any,
 ) -> Session:
     """Create a context-bound session for snowlib operations"""

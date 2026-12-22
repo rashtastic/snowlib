@@ -2,14 +2,12 @@
 
 import tomllib
 from pathlib import Path
-from typing import Any, Optional, Union
+from typing import Any
 
 from .paths import resolve_config_path
 
 
-def load_profile(
-    profile: str, path: Optional[Union[str, Path]] = None
-) -> dict[str, Any]:
+def load_profile(profile: str, path: str | Path | None = None) -> dict[str, Any]:
     """Load a Snowflake connection profile from connections.toml file"""
     config_file = resolve_config_path(path)
 
@@ -32,7 +30,7 @@ def load_profile(
     return all_profiles[profile]
 
 
-def list_profiles(path: Optional[Union[str, Path]] = None) -> list[str]:
+def list_profiles(path: str | Path | None = None) -> list[str]:
     """List all available profile names in connections.toml file"""
     config_file = resolve_config_path(path)
 

@@ -1,6 +1,6 @@
 """DynamicTable class - automated query-based table"""
 
-from typing import ClassVar, Optional
+from typing import ClassVar
 
 from snowlib.models.table.base import TableLike
 
@@ -10,10 +10,10 @@ class DynamicTable(TableLike):
 
     SHOW_PLURAL: ClassVar[str] = "DYNAMIC TABLES"
     SHOW_NAME_COLUMN: ClassVar[str] = "name"
-    GET_DDL_TYPE: ClassVar[Optional[str]] = "DYNAMIC_TABLE"
+    GET_DDL_TYPE: ClassVar[str | None] = "DYNAMIC_TABLE"
 
     @property
-    def definition(self) -> Optional[str]:
+    def definition(self) -> str | None:
         """Get the dynamic table's query definition from metadata"""
         metadata = self.metadata
         if metadata:
